@@ -3,7 +3,7 @@
 Python port of the login / device-list part of robottino-rs (MIT,
 https://github.com/bennesp/robottino-rs). Standard library only.
 
-Used to fetch the device ID and local key that local (LAN) control needs.
+Used to fetch the device ID and local key (setup) and the map files (image entity).
 All requests go to Tuya's EU endpoint; the password is sent RSA-encrypted
 (MD5 of the password, textbook RSA with the server-supplied public key),
 exactly as the official app does.
@@ -166,6 +166,10 @@ class XplorerCloud:
     def list_devices(self, gid: int) -> list[dict]:
         return self.call("tuya.m.my.group.device.list", extra={"gid": str(gid)})["result"]
 
+    def storage_config(self, dev_id: str) -> dict:
+        return self.call("thing.m.dev.storage.config.get",
+                         _json({"devId": dev_id, "type": "Common"}))["result"]
+
     def discover(self) -> list[DeviceInfo]:
         out = []
         for home in self.list_homes():
@@ -183,3 +187,38 @@ class XplorerCloud:
                     home=home.get("name", ""),
                 ))
         return out
+
+
+# ── AWS4 presigned URLs for map files on Tuya's S3-compatible storage ──
+
+def _hmac256(key: bytes, msg: str) -> bytes:
+    return hmac.new(key, msg.encode(), hashlib.sha256).digest()
+
+
+def _aws_quote(s: str) -> str:
+    return urllib.parse.quote(s, safe="-_.~")
+
+
+def presigned_url(path: str, ak: str, sk: str, token: str, bucket: str, region: str,
+                  amz_date: str | None = None, expires: int = 86400) -> str:
+    """Port of tuya-rs generate_presigned_url (AWS SigV4, UNSIGNED-PAYLOAD)."""
+    amz_date = amz_date or time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    date_stamp = amz_date[:8]
+    host = f"{bucket}.{region}"
+    scope = f"{date_stamp}/{region}/s3/aws4_request"
+    q = sorted({
+        "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+        "X-Amz-Credential": f"{ak}/{scope}",
+        "X-Amz-Date": amz_date,
+        "X-Amz-Expires": str(expires),
+        "X-Amz-Security-Token": token,
+        "X-Amz-SignedHeaders": "host",
+    }.items())
+    cqs = "&".join(f"{_aws_quote(k)}={_aws_quote(v)}" for k, v in q)
+    creq = f"GET\n{path}\n{cqs}\nhost:{host}\n\nhost\nUNSIGNED-PAYLOAD"
+    sts = f"AWS4-HMAC-SHA256\n{amz_date}\n{scope}\n{hashlib.sha256(creq.encode()).hexdigest()}"
+    k = _hmac256(f"AWS4{sk}".encode(), date_stamp)
+    for part in (region, "s3", "aws4_request"):
+        k = _hmac256(k, part)
+    sig = hmac.new(k, sts.encode(), hashlib.sha256).hexdigest()
+    return f"https://{host}{path}?{cqs}&X-Amz-Signature={sig}"

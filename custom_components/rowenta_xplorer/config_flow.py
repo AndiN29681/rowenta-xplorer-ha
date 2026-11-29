@@ -7,8 +7,10 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_NAME, CONF_PASSWORD
+from homeassistant.core import callback
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .cloud import DeviceInfo, TuyaApiError, XplorerCloud
 from .const import CONF_DEVICE_ID, CONF_LOCAL_KEY, CONF_PRODUCT_ID, DOMAIN
@@ -23,8 +25,54 @@ def _cloud_discover(email: str, password: str) -> list[DeviceInfo]:
     return [d for d in api.discover() if d.local_key]
 
 
+def _cloud_check_map(email: str, password: str, device_id: str) -> None:
+    api = XplorerCloud()
+    api.login(email, password)
+    api.storage_config(device_id)
+
+
+class XplorerOptionsFlow(OptionsFlow):
+    """Map: store the app account so the map can be fetched from the cloud."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            email = user_input.get(CONF_EMAIL, "").strip()
+            password = user_input.get(CONF_PASSWORD, "")
+            if not email:  # empty e-mail → map off
+                return self.async_create_entry(data={})
+            if not password:
+                password = self.config_entry.options.get(CONF_PASSWORD, "")
+            try:
+                await self.hass.async_add_executor_job(
+                    _cloud_check_map, email, password, self.config_entry.data[CONF_DEVICE_ID]
+                )
+            except TuyaApiError as err:
+                errors["base"] = "invalid_auth" if err.code == "USER_PASSWD_WRONG" else "cloud_error"
+            except OSError:
+                errors["base"] = "cannot_connect_cloud"
+            else:
+                return self.async_create_entry(data={CONF_EMAIL: email, CONF_PASSWORD: password})
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({
+                vol.Optional(CONF_EMAIL, description={
+                    "suggested_value": self.config_entry.options.get(CONF_EMAIL, "")}): str,
+                vol.Optional(CONF_PASSWORD): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+            }),
+            errors=errors,
+        )
+
+
 class XplorerConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> XplorerOptionsFlow:
+        return XplorerOptionsFlow()
 
     def __init__(self) -> None:
         self._devices: dict[str, DeviceInfo] = {}

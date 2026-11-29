@@ -38,7 +38,21 @@ mit der App gekoppelt, ändert sich der Local Key. Dann die Integration löschen
 | Buttons: Zähler Bürsten/Filter zurücksetzen | 115 |
 | Binärsensor: Mopp eingesetzt | 138 |
 
-Zum Ausprobieren weiterer DPs:
+## Karte (optional)
+
+Die Karte liegt nur in der Tuya-Cloud. Unter *Geräte & Dienste → Rowenta X-plorer → Konfigurieren*
+das App-Konto eintragen. Dann erscheint die Bild-Entity **Karte** mit Räumen, Wänden,
+Sperrzonen (rot umrandet), Station (rot), letztem Fahrweg (weiß) und Roboterposition (blau).
+Aktualisierung: alle 30 s während der Reinigung, sonst alle 15 min.
+
+Achtung: Dafür werden E-Mail und Passwort in Home Assistant gespeichert (`.storage`).
+Feld *E-Mail* leer lassen schaltet die Karte wieder ab.
+
+Kartenformat (vom Gerät ermittelt): `<prefix>/layout/lay.bin` ist JSON mit einem
+LZ4-komprimierten, base64-kodierten Pixelraster (127 = unbekannt, 0 = Wand, 1…n = Raum,
+255 = Hindernis; 0,05 m/px; Koordinaten in mm). `route/rou.bin` ist JSON mit `posArray` in mm.
+
+## Ausprobieren weiterer DPs
 
 ```yaml
 action: vacuum.send_command
@@ -51,11 +65,11 @@ data:
 
 ## Offene Punkte / Annahmen
 
-- Start (101), Pause (102) und Station (103) folgen dem Tuya-Standardschema, sind aber noch nicht am Gerät getestet.
+- Start (101), Pause (102) und Station (103) sind am X-plorer 95 getestet.
 - Verschleißteile: Die DPs 119–121 werden als *verbrauchte* Sekunden bis zum Höchstwert gedeutet.
   Mit der Anzeige in der App abgleichen.
 - Gesamtdauer (116) wird in Sekunden angenommen.
-- Raumreinigung und Karte (DPs 123–127, base64-JSON) sind noch nicht umgesetzt.
+- Raumreinigung (DP 127, `infoType` 21023 mit `segmentId`) ist noch nicht umgesetzt.
 
 ## Danke
 

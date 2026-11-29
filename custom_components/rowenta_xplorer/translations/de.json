@@ -156,6 +156,28 @@
       "reset_filter": {
         "name": "Filter zurücksetzen"
       }
+    },
+    "image": {
+      "map": {
+        "name": "Karte"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Karte",
+        "description": "Die Karte gibt es nur über die Tuya-Cloud. Gib das Konto der X-plorer-App ein, um sie als Bild-Entity anzuzeigen. Die Zugangsdaten werden dafür in Home Assistant gespeichert. E-Mail leer lassen schaltet die Karte ab, Passwort leer lassen behält das gespeicherte.",
+        "data": {
+          "email": "E-Mail",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail oder Passwort falsch",
+      "cloud_error": "Cloud-Anmeldung fehlgeschlagen",
+      "cannot_connect_cloud": "Cloud nicht erreichbar"
     }
   }
 }

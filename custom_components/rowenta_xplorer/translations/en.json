@@ -156,6 +156,28 @@
       "reset_filter": {
         "name": "Reset filter"
       }
+    },
+    "image": {
+      "map": {
+        "name": "Map"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Map",
+        "description": "The map is only available from the Tuya cloud. Enter the X-plorer app account to show it as an image entity. The credentials are stored in Home Assistant. Leave the e-mail empty to turn the map off; leave the password empty to keep the stored one.",
+        "data": {
+          "email": "E-mail",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong e-mail or password",
+      "cloud_error": "Cloud login failed",
+      "cannot_connect_cloud": "Cannot reach the cloud"
     }
   }
 }
