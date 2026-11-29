@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
+
+import voluptuous as vol
 
 from homeassistant.components.vacuum import (
     StateVacuumEntity,
@@ -10,12 +13,15 @@ from homeassistant.components.vacuum import (
     VacuumEntityFeature,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import (
+    DOMAIN,
     DP_CHARGE,
     DP_CLEAN,
+    DP_CMD,
     DP_FAN,
     DP_FAULT,
     DP_PAUSE,
@@ -23,9 +29,12 @@ from .const import (
     DP_STATE,
     FAN_MODES,
     fault_codes,
+    room_clean_command,
 )
 from .coordinator import XplorerConfigEntry
 from .entity import XplorerEntity
+
+SERVICE_CLEAN_ROOMS = "clean_rooms"
 
 STATE_TO_ACTIVITY = {
     "sweep": VacuumActivity.CLEANING,
@@ -49,6 +58,14 @@ STATE_TO_ACTIVITY = {
 async def async_setup_entry(hass: HomeAssistant, entry: XplorerConfigEntry,
                             async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     async_add_entities([XplorerVacuum(entry.runtime_data)])
+    entity_platform.async_get_current_platform().async_register_entity_service(
+        SERVICE_CLEAN_ROOMS,
+        {
+            vol.Required("rooms"): vol.All(cv.ensure_list, [vol.All(vol.Coerce(int), vol.Range(min=1, max=126))]),
+            vol.Optional("map_id"): vol.Coerce(int),
+        },
+        "async_clean_rooms",
+    )
 
 
 class XplorerVacuum(XplorerEntity, StateVacuumEntity):
@@ -78,7 +95,28 @@ class XplorerVacuum(XplorerEntity, StateVacuumEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"robot_state": self.dp(DP_STATE), "faults": fault_codes(self.dp(DP_FAULT))}
+        return {
+            "robot_state": self.dp(DP_STATE),
+            "faults": fault_codes(self.dp(DP_FAULT)),
+            "map_id": self.coordinator.map_id,
+            "rooms": self.coordinator.room_ids,
+        }
+
+    async def async_clean_rooms(self, rooms: list[int], map_id: int | None = None) -> None:
+        """Clean the given room (segment) IDs, as shown on the map."""
+        map_id = map_id or self.coordinator.map_id
+        if not map_id:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="map_id_unknown")
+        known = self.coordinator.room_ids
+        unknown = [r for r in rooms if known and r not in known]
+        if unknown:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="unknown_rooms",
+                translation_placeholders={"rooms": ", ".join(map(str, unknown)),
+                                          "known": ", ".join(map(str, known))})
+        await self.coordinator.async_set(
+            {DP_CMD: room_clean_command(map_id, list(dict.fromkeys(rooms)), int(time.time() * 1000))})
 
     async def async_start(self) -> None:
         if self.dp(DP_STATE) == "pause":

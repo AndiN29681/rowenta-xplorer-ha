@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
 import logging
 from datetime import timedelta
 from typing import Any
@@ -21,6 +23,7 @@ from .const import (
     CONF_PROTOCOL_VERSION,
     DEFAULT_PROTOCOL_VERSION,
     DOMAIN,
+    DP_COMM_RAW,
     SCAN_INTERVAL_SECONDS,
 )
 
@@ -68,6 +71,22 @@ class XplorerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # tinytuya.Device is not thread-safe; serialise all access.
         self._lock = asyncio.Lock()
         self.data = {}
+        # Learned from the map (image entity) or from room commands echoed on DP 127.
+        self.map_id: int | None = None
+        self.room_ids: list[int] = []
+
+    def _merge(self, dps: dict) -> dict[str, Any]:
+        """The robot only reports a subset of DPs per response; keep the rest."""
+        new = {str(k): v for k, v in dps.items()}
+        echo = new.get(DP_COMM_RAW)
+        if isinstance(echo, str):
+            try:
+                for cmd in json.loads(base64.b64decode(echo)).get("data", {}).get("cmds", []):
+                    if cmd.get("infoType") == 21023 and cmd.get("data", {}).get("mapId"):
+                        self.map_id = int(cmd["data"]["mapId"])
+            except (ValueError, TypeError, AttributeError):
+                pass
+        return {**(self.data or {}), **new}
 
     async def _async_update_data(self) -> dict[str, Any]:
         async with self._lock:
@@ -75,8 +94,7 @@ class XplorerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 dps = await self.hass.async_add_executor_job(read_status, self._device)
             except Exception as err:  # noqa: BLE001
                 raise UpdateFailed(f"Robot not reachable: {err}") from err
-        # The robot only reports a subset of DPs per response; keep the rest.
-        return {**(self.data or {}), **{str(k): v for k, v in dps.items()}}
+        return self._merge(dps)
 
     async def async_set(self, values: dict[str, Any]) -> None:
         """Write one or more DPs, then refresh."""
@@ -96,7 +114,5 @@ class XplorerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if isinstance(result, dict) and "Error" in result:
             raise HomeAssistantError(f"Command failed: {result['Error']}")
         if isinstance(result, dict) and result.get("dps"):
-            self.async_set_updated_data(
-                {**self.data, **{str(k): v for k, v in result["dps"].items()}}
-            )
+            self.async_set_updated_data(self._merge(result["dps"]))
         await self.async_request_refresh()

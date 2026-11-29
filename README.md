@@ -43,7 +43,7 @@ mit der App gekoppelt, ändert sich der Local Key. Dann die Integration löschen
 Die Karte liegt nur in der Tuya-Cloud. Unter *Geräte & Dienste → Rowenta X-plorer → Konfigurieren*
 das App-Konto eintragen. Dann erscheint die Bild-Entity **Karte** mit Räumen, Wänden,
 Sperrzonen (rot umrandet), Station (rot), letztem Fahrweg (weiß) und Roboterposition (blau).
-Aktualisierung: alle 30 s während der Reinigung, sonst alle 15 min.
+Raumnummern werden eingezeichnet. Aktualisierung: alle 30 s während der Reinigung, sonst alle 15 min.
 
 Achtung: Dafür werden E-Mail und Passwort in Home Assistant gespeichert (`.storage`).
 Feld *E-Mail* leer lassen schaltet die Karte wieder ab.
@@ -51,6 +51,22 @@ Feld *E-Mail* leer lassen schaltet die Karte wieder ab.
 Kartenformat (vom Gerät ermittelt): `<prefix>/layout/lay.bin` ist JSON mit einem
 LZ4-komprimierten, base64-kodierten Pixelraster (127 = unbekannt, 0 = Wand, 1…n = Raum,
 255 = Hindernis; 0,05 m/px; Koordinaten in mm). `route/rou.bin` ist JSON mit `posArray` in mm.
+
+## Raumreinigung
+
+Die Raumnummern stehen auf der Karte (und im Attribut `rooms` des Staubsaugers).
+
+```yaml
+action: rowenta_xplorer.clean_rooms
+target:
+  entity_id: vacuum.rowenta_x_plorer
+data:
+  rooms: [3, 9]
+```
+
+Der Befehl wird lokal über DP 124 gesendet (am X-plorer 95 getestet). Er braucht die
+Karten-ID: Die kommt aus der Karte, wenn sie aktiviert ist, oder wird gelernt, sobald einmal
+in der App eine Raumreinigung gestartet wurde. Alternativ `map_id` mitgeben.
 
 ## Ausprobieren weiterer DPs
 
@@ -69,7 +85,7 @@ data:
 - Verschleißteile: Die DPs 119–121 werden als *verbrauchte* Sekunden bis zum Höchstwert gedeutet.
   Mit der Anzeige in der App abgleichen.
 - Gesamtdauer (116) wird in Sekunden angenommen.
-- Raumreinigung (DP 127, `infoType` 21023 mit `segmentId`) ist noch nicht umgesetzt.
+- Raumreinigung: Bedeutung von `cleanId: [-3]` unbekannt, wird wie in der App gesendet.
 
 ## Danke
 

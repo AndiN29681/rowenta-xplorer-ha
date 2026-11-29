@@ -179,5 +179,29 @@
       "cloud_error": "Cloud-Anmeldung fehlgeschlagen",
       "cannot_connect_cloud": "Cloud nicht erreichbar"
     }
+  },
+  "services": {
+    "clean_rooms": {
+      "name": "Räume reinigen",
+      "description": "Reinigt nur die angegebenen Räume. Die Raum-IDs stehen in den Attributen der Karte (rooms).",
+      "fields": {
+        "rooms": {
+          "name": "Räume",
+          "description": "Liste von Raum-IDs, z. B. [3, 9]."
+        },
+        "map_id": {
+          "name": "Map ID",
+          "description": "Nur nötig, wenn die Karte nicht aktiviert ist."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "map_id_unknown": {
+      "message": "Karten-ID unbekannt. Karte in den Optionen der Integration aktivieren oder einmal in der App eine Raumreinigung starten."
+    },
+    "unknown_rooms": {
+      "message": "Unbekannte Raum-IDs: {rooms}. Vorhanden: {known}."
+    }
   }
 }

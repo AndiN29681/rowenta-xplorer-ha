@@ -179,5 +179,29 @@
       "cloud_error": "Cloud login failed",
       "cannot_connect_cloud": "Cannot reach the cloud"
     }
+  },
+  "services": {
+    "clean_rooms": {
+      "name": "Clean rooms",
+      "description": "Cleans only the given rooms. Room IDs are shown in the map entity's attributes (rooms).",
+      "fields": {
+        "rooms": {
+          "name": "Rooms",
+          "description": "List of room IDs, e.g. [3, 9]."
+        },
+        "map_id": {
+          "name": "Map ID",
+          "description": "Only needed if the map entity is disabled."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "map_id_unknown": {
+      "message": "Map ID unknown. Enable the map in the integration options or start a room cleaning once in the app."
+    },
+    "unknown_rooms": {
+      "message": "Unknown room IDs: {rooms}. Known: {known}."
+    }
   }
 }

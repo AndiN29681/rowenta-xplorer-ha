@@ -122,7 +122,10 @@ class XplorerMapCoordinator(DataUpdateCoordinator[MapImage]):
 
     async def _async_update_data(self) -> MapImage:
         try:
-            return await self.hass.async_add_executor_job(self._fetcher.fetch)
+            img = await self.hass.async_add_executor_job(self._fetcher.fetch)
+            self._device.map_id = img.data.map_id or self._device.map_id
+            self._device.room_ids = img.data.room_ids
+            return img
         except TuyaApiError as err:
             raise UpdateFailed(f"Cloud error: {err}") from err
         except (OSError, MapError) as err:

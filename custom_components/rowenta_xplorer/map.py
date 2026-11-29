@@ -183,7 +183,7 @@ def _color(v: int) -> bytes | None:
 
 
 def render_png(m: MapData, scale: int = 2, show_route: bool = True,
-               show_forbidden: bool = True) -> bytes:
+               show_forbidden: bool = True, show_room_ids: bool = True) -> bytes:
     w, h = m.width, m.height
     W, H = w * scale, h * scale
     lut = {v: _color(v) for v in set(m.pixels)}
@@ -246,4 +246,56 @@ def render_png(m: MapData, scale: int = 2, show_route: bool = True,
     if m.dock:
         plot(*to_canvas(m.dock), DOCK, size=4 * scale)
 
+    if show_room_ids:
+        for rid, (cx, cy) in room_label_positions(m).items():
+            _draw_text(plot, str(rid), cx * scale, cy * scale, max(3, scale * 2))
+
     return _png(W, H, rows)
+
+
+def room_label_positions(m: MapData) -> dict[int, tuple[int, int]]:
+    """A pixel inside each room (flipped image coords), near its centre."""
+    acc: dict[int, list[int]] = {}
+    w, h = m.width, m.height
+    for i, v in enumerate(m.pixels):
+        if 0 < v < PX_UNKNOWN:
+            a = acc.setdefault(v, [0, 0, 0])
+            a[0] += i % w
+            a[1] += i // w
+            a[2] += 1
+    out = {}
+    for rid, (sx, sy, n) in acc.items():
+        if n < 50:  # skip tiny fragments
+            continue
+        cx, cy = sx // n, sy // n
+        if m.pixels[cy * w + cx] != rid:  # centroid outside (L-shaped room) → nearest own pixel
+            best = min(
+                (i for i, v in enumerate(m.pixels) if v == rid),
+                key=lambda i: (i % w - cx) ** 2 + (i // w - cy) ** 2,
+            )
+            cx, cy = best % w, best // w
+        out[rid] = (cx, h - 1 - cy)
+    return out
+
+
+_FONT = {  # 3x5 digits
+    "0": ("111", "101", "101", "101", "111"), "1": ("010", "110", "010", "010", "111"),
+    "2": ("111", "001", "111", "100", "111"), "3": ("111", "001", "111", "001", "111"),
+    "4": ("101", "101", "111", "001", "001"), "5": ("111", "100", "111", "001", "111"),
+    "6": ("111", "100", "111", "101", "111"), "7": ("111", "001", "010", "010", "010"),
+    "8": ("111", "101", "111", "101", "111"), "9": ("111", "101", "111", "001", "111"),
+}
+
+
+def _draw_text(plot, text: str, cx: int, cy: int, px: int) -> None:
+    width = (len(text) * 4 - 1) * px
+    x0, y0 = cx - width // 2, cy - (5 * px) // 2
+    for outline, color in ((True, (255, 255, 255, 255)), (False, (20, 20, 20, 255))):
+        for n, ch in enumerate(text):
+            for r, line in enumerate(_FONT.get(ch, ())):
+                for c, bit in enumerate(line):
+                    if bit != "1":
+                        continue
+                    x = x0 + (n * 4 + c) * px + px // 2
+                    y = y0 + r * px + px // 2
+                    plot(x, y, color, px + (2 if outline else 0))

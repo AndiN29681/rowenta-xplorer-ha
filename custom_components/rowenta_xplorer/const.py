@@ -6,6 +6,9 @@ category "sd"), fetched via tuya.m.device.ref.info.my.list.
 
 from __future__ import annotations
 
+import base64
+import json
+
 DOMAIN = "rowenta_xplorer"
 
 CONF_DEVICE_ID = "device_id"
@@ -39,6 +42,9 @@ DP_SIDE_BRUSH = "119"        # max 270000
 DP_MAIN_BRUSH = "120"        # max 1080000
 DP_FILTER = "121"            # max 270000
 DP_FAULT = "122"             # bitmap, 30 bits
+DP_PATH = "123"              # raw base64 JSON, live path increments (infoType 21011)
+DP_CMD = "124"               # raw base64 JSON, commands to the robot (verified: room clean)
+DP_COMM_RAW = "127"          # raw base64 JSON, robot echoes the last command here
 DP_AUTO_BOOST = "137"        # bool
 DP_MOP_INSTALLED = "138"     # bool
 DP_Y_MOP = "139"             # bool
@@ -70,3 +76,21 @@ def fault_codes(value: int | None) -> list[int]:
     if not value:
         return []
     return [bit + 1 for bit in range(30) if value & (1 << bit)]
+
+
+def room_clean_command(map_id: int, room_ids: list[int], ts_ms: int) -> str:
+    """Base64 payload for DP 124, as sent by the app (captured on a Serie 95)."""
+    payload = {
+        "dInfo": {"ts": str(ts_ms), "userId": "0"},
+        "data": {
+            "cmds": [
+                {"data": {"cleanId": [-3], "extraAreas": [], "mapId": map_id,
+                          "segmentId": room_ids}, "infoType": 21023},
+                {"data": {"mode": "reAppointClean"}, "infoType": 21005},
+            ],
+            "mainCmds": [21005],
+        },
+        "infoType": 30000,
+        "message": "ok",
+    }
+    return base64.b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode()
