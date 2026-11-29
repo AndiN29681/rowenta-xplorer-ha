@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rowenta X-plorer",
+        "menu_options": {
+          "cloud": "Mit dem X-plorer-App-Konto anmelden (empfohlen)",
+          "manual": "Device ID und Local Key manuell eingeben"
+        }
+      },
+      "cloud": {
+        "title": "App-Konto",
+        "description": "Konto der App „Rowenta X-plorer Series 75&95“. Wird nur einmal zum Abrufen des Local Key benutzt, das Passwort wird nicht gespeichert.",
+        "data": {
+          "email": "E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "pick": {
+        "title": "Gerät wählen",
+        "data": {
+          "device_id": "Gerät"
+        }
+      },
+      "host": {
+        "title": "IP-Adresse",
+        "description": "IP-Adresse von {name} im Heimnetz (in der App unter „More Info“). Am besten im Router fest vergeben.",
+        "data": {
+          "host": "Host"
+        }
+      },
+      "manual": {
+        "title": "Manuelle Einrichtung",
+        "data": {
+          "host": "Host",
+          "device_id": "Device ID",
+          "local_key": "Local Key",
+          "name": "Name"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail oder Passwort falsch",
+      "cloud_error": "Cloud-Anmeldung fehlgeschlagen",
+      "cannot_connect_cloud": "Cloud nicht erreichbar",
+      "no_devices": "Keine Geräte in diesem Konto",
+      "cannot_connect": "Roboter lokal nicht erreichbar (IP/Key korrekt? App geschlossen?)"
+    },
+    "abort": {
+      "already_configured": "Gerät ist bereits eingerichtet"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Akku"
+      },
+      "robot_state": {
+        "name": "Roboterstatus",
+        "state": {
+          "idle": "Bereit",
+          "pointing": "Punktreinigung",
+          "areaing": "Zonenreinigung",
+          "totaling": "Gesamtreinigung",
+          "sweep": "Saugt",
+          "mop": "Wischt",
+          "fault": "Fehler",
+          "pause": "Pausiert",
+          "chargring": "Lädt",
+          "tocharge": "Fährt zur Station",
+          "fullcharge": "Voll geladen",
+          "remotectl": "Fernsteuerung",
+          "dormant": "Ruhezustand",
+          "curpointing": "Punktreinigung",
+          "selectroom": "Raumreinigung"
+        }
+      },
+      "cleaning_time": {
+        "name": "Reinigungsdauer"
+      },
+      "cleaning_area": {
+        "name": "Gereinigte Fläche"
+      },
+      "total_cleaning_time": {
+        "name": "Reinigungsdauer gesamt"
+      },
+      "total_cleaning_area": {
+        "name": "Gereinigte Fläche gesamt"
+      },
+      "total_cleaning_count": {
+        "name": "Reinigungen gesamt"
+      },
+      "side_brush_remaining": {
+        "name": "Seitenbürste verbleibend"
+      },
+      "main_brush_remaining": {
+        "name": "Hauptbürste verbleibend"
+      },
+      "filter_remaining": {
+        "name": "Filter verbleibend"
+      },
+      "fault": {
+        "name": "Fehler"
+      }
+    },
+    "binary_sensor": {
+      "mop_installed": {
+        "name": "Wischmopp eingesetzt"
+      }
+    },
+    "select": {
+      "water_mode": {
+        "name": "Wassermenge",
+        "state": {
+          "dry": "Trocken",
+          "low": "Niedrig",
+          "mid": "Mittel",
+          "high": "Hoch"
+        }
+      },
+      "clean_mode": {
+        "name": "Reinigungsmodus",
+        "state": {
+          "smart": "Smart",
+          "pose": "Punkt",
+          "zone": "Zone",
+          "backcharge": "Zur Station",
+          "curpointing": "Punkt hier",
+          "selectroom": "Räume"
+        }
+      }
+    },
+    "switch": {
+      "do_not_disturb": {
+        "name": "Nicht stören"
+      },
+      "auto_boost": {
+        "name": "Auto-Boost"
+      },
+      "y_mop": {
+        "name": "Y-Wischmuster"
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Lautstärke"
+      }
+    },
+    "button": {
+      "reset_side_brush": {
+        "name": "Seitenbürste zurücksetzen"
+      },
+      "reset_main_brush": {
+        "name": "Hauptbürste zurücksetzen"
+      },
+      "reset_filter": {
+        "name": "Filter zurücksetzen"
+      }
+    }
+  }
+}

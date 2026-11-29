@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rowenta X-plorer",
+        "menu_options": {
+          "cloud": "Log in with the X-plorer app account (recommended)",
+          "manual": "Enter device ID and local key manually"
+        }
+      },
+      "cloud": {
+        "title": "App account",
+        "description": "Account of the \"Rowenta X-plorer Series 75&95\" app. Used once to fetch the local key; the password is not stored.",
+        "data": {
+          "email": "E-mail",
+          "password": "Password"
+        }
+      },
+      "pick": {
+        "title": "Choose device",
+        "data": {
+          "device_id": "Device"
+        }
+      },
+      "host": {
+        "title": "IP address",
+        "description": "IP address of {name} in your network (shown in the app under More Info). A fixed IP in the router is recommended.",
+        "data": {
+          "host": "Host"
+        }
+      },
+      "manual": {
+        "title": "Manual setup",
+        "data": {
+          "host": "Host",
+          "device_id": "Device ID",
+          "local_key": "Local Key",
+          "name": "Name"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong e-mail or password",
+      "cloud_error": "Cloud login failed",
+      "cannot_connect_cloud": "Cannot reach the cloud",
+      "no_devices": "No devices in this account",
+      "cannot_connect": "Robot not reachable locally (IP/key correct? app closed?)"
+    },
+    "abort": {
+      "already_configured": "Device is already configured"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "robot_state": {
+        "name": "Robot state",
+        "state": {
+          "idle": "Idle",
+          "pointing": "Spot cleaning",
+          "areaing": "Zone cleaning",
+          "totaling": "Full cleaning",
+          "sweep": "Vacuuming",
+          "mop": "Mopping",
+          "fault": "Fault",
+          "pause": "Paused",
+          "chargring": "Charging",
+          "tocharge": "Returning to dock",
+          "fullcharge": "Fully charged",
+          "remotectl": "Remote control",
+          "dormant": "Sleeping",
+          "curpointing": "Spot cleaning",
+          "selectroom": "Room cleaning"
+        }
+      },
+      "cleaning_time": {
+        "name": "Cleaning time"
+      },
+      "cleaning_area": {
+        "name": "Cleaned area"
+      },
+      "total_cleaning_time": {
+        "name": "Total cleaning time"
+      },
+      "total_cleaning_area": {
+        "name": "Total cleaned area"
+      },
+      "total_cleaning_count": {
+        "name": "Total cleanings"
+      },
+      "side_brush_remaining": {
+        "name": "Side brush remaining"
+      },
+      "main_brush_remaining": {
+        "name": "Main brush remaining"
+      },
+      "filter_remaining": {
+        "name": "Filter remaining"
+      },
+      "fault": {
+        "name": "Fault"
+      }
+    },
+    "binary_sensor": {
+      "mop_installed": {
+        "name": "Mop installed"
+      }
+    },
+    "select": {
+      "water_mode": {
+        "name": "Water level",
+        "state": {
+          "dry": "Dry",
+          "low": "Low",
+          "mid": "Medium",
+          "high": "High"
+        }
+      },
+      "clean_mode": {
+        "name": "Cleaning mode",
+        "state": {
+          "smart": "Smart",
+          "pose": "Spot",
+          "zone": "Zone",
+          "backcharge": "Return to dock",
+          "curpointing": "Spot here",
+          "selectroom": "Rooms"
+        }
+      }
+    },
+    "switch": {
+      "do_not_disturb": {
+        "name": "Do not disturb"
+      },
+      "auto_boost": {
+        "name": "Auto-Boost"
+      },
+      "y_mop": {
+        "name": "Y-pattern mopping"
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Volume"
+      }
+    },
+    "button": {
+      "reset_side_brush": {
+        "name": "Reset side brush"
+      },
+      "reset_main_brush": {
+        "name": "Reset main brush"
+      },
+      "reset_filter": {
+        "name": "Reset filter"
+      }
+    }
+  }
+}
